@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F5EAD8"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD97D" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#FFD97D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5EBF3"/>
+      <stop offset="35%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8D8E6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="128" r="88" fill="url(#glow)"/>
+  <ellipse cx="200" cy="316" rx="115" ry="18" fill="#4C1D4F" opacity="0.1"/>
+  <!-- Wooden lid resting behind -->
+  <ellipse cx="272" cy="288" rx="46" ry="20" fill="#B98B63" stroke="#4C1D4F" stroke-width="4"/>
+  <rect x="226" y="274" width="92" height="14" fill="#CC9E75" stroke="#4C1D4F" stroke-width="4"/>
+  <ellipse cx="272" cy="274" rx="46" ry="18" fill="#DFB892" stroke="#4C1D4F" stroke-width="4"/>
+  <!-- Candle jar -->
+  <rect x="122" y="168" width="156" height="148" rx="22" fill="url(#glass)" stroke="#4C1D4F" stroke-width="5"/>
+  <ellipse cx="200" cy="176" rx="74" ry="20" fill="#FFF4D8" stroke="#4C1D4F" stroke-width="4"/>
+  <!-- Wick + flame -->
+  <line x1="200" y1="176" x2="200" y2="152" stroke="#4C1D4F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M200 100 C222 128, 222 152, 200 156 C178 152, 178 128, 200 100 Z" fill="#FFB83B"/>
+  <path d="M200 118 C211 134, 211 148, 200 152 C189 148, 189 134, 200 118 Z" fill="#FFF3B0"/>
+  <!-- Label -->
+  <rect x="148" y="218" width="104" height="62" rx="10" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="3"/>
+  <text x="200" y="246" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#4C1D4F">VANILLA</text>
+  <text x="200" y="264" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#8B5A8E">LAVENDER</text>
+  <!-- Lavender sprigs -->
+  <g transform="translate(88, 232) rotate(-18)">
+    <line x1="0" y1="70" x2="0" y2="0" stroke="#6F8C65" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="-6" cy="12" rx="5" ry="7" fill="#A176B8"/>
+    <ellipse cx="6" cy="16" rx="5" ry="7" fill="#B58EC9"/>
+    <ellipse cx="-6" cy="28" rx="5" ry="7" fill="#9264AA"/>
+    <ellipse cx="6" cy="34" rx="5" ry="7" fill="#A176B8"/>
+  </g>
+</svg>

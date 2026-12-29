@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F2EAEF"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="322" rx="135" ry="18" fill="#4C1D4F" opacity="0.1"/>
+  <!-- 6 Pastel gel pens fanned neatly -->
+  <g transform="translate(106, 86) rotate(-10)">
+    <rect x="0" y="26" width="24" height="196" rx="12" fill="#F7B7C8" stroke="#4C1D4F" stroke-width="4"/>
+    <polygon points="4,222 20,222 12,248" fill="#4C1D4F"/>
+    <rect x="20" y="42" width="6" height="58" rx="3" fill="#D9A84E"/>
+  </g>
+  <g transform="translate(144, 72) rotate(-5)">
+    <rect x="0" y="26" width="24" height="196" rx="12" fill="#CDB4DB" stroke="#4C1D4F" stroke-width="4"/>
+    <polygon points="4,222 20,222 12,248" fill="#4C1D4F"/>
+    <rect x="20" y="42" width="6" height="58" rx="3" fill="#D9A84E"/>
+  </g>
+  <g transform="translate(184, 66)">
+    <rect x="0" y="26" width="24" height="196" rx="12" fill="#AEE1D6" stroke="#4C1D4F" stroke-width="4"/>
+    <polygon points="4,222 20,222 12,248" fill="#4C1D4F"/>
+    <rect x="20" y="42" width="6" height="58" rx="3" fill="#D9A84E"/>
+  </g>
+  <g transform="translate(226, 70) rotate(5)">
+    <rect x="0" y="26" width="24" height="196" rx="12" fill="#F1E9CC" stroke="#4C1D4F" stroke-width="4"/>
+    <polygon points="4,222 20,222 12,248" fill="#4C1D4F"/>
+    <rect x="20" y="42" width="6" height="58" rx="3" fill="#D9A84E"/>
+  </g>
+  <g transform="translate(268, 82) rotate(11)">
+    <rect x="0" y="26" width="24" height="196" rx="12" fill="#9E6AA5" stroke="#4C1D4F" stroke-width="4"/>
+    <polygon points="4,222 20,222 12,248" fill="#4C1D4F"/>
+    <rect x="20" y="42" width="6" height="58" rx="3" fill="#D9A84E"/>
+  </g>
+  <!-- Little sparkles -->
+  <path d="M74 112 L78 122 L88 126 L78 130 L74 140 L70 130 L60 126 L70 122 Z" fill="#D9A84E"/>
+  <circle cx="332" cy="118" r="6" fill="#F7B7C8"/>
+  <circle cx="322" cy="284" r="7" fill="#AEE1D6"/>
+</svg>

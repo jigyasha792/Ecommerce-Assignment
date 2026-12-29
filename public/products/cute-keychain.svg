@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F6E9EE"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="322" rx="95" ry="16" fill="#4C1D4F" opacity="0.1"/>
+  <!-- Gold keyring -->
+  <circle cx="200" cy="86" r="28" fill="none" stroke="#D9A84E" stroke-width="10"/>
+  <rect x="190" y="112" width="20" height="32" rx="8" fill="#E6BC63" stroke="#4C1D4F" stroke-width="4"/>
+  <!-- Tiny plum bead -->
+  <circle cx="200" cy="158" r="14" fill="#6E2F72" stroke="#4C1D4F" stroke-width="4"/>
+  <!-- Plush bunny/cloud charm -->
+  <g transform="translate(0, 8)">
+    <!-- Ears -->
+    <ellipse cx="164" cy="192" rx="22" ry="44" transform="rotate(-12 164 192)" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="5"/>
+    <ellipse cx="164" cy="194" rx="11" ry="26" transform="rotate(-12 164 194)" fill="#F7C5D3"/>
+    <ellipse cx="236" cy="192" rx="22" ry="44" transform="rotate(12 236 192)" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="5"/>
+    <ellipse cx="236" cy="194" rx="11" ry="26" transform="rotate(12 236 194)" fill="#F7C5D3"/>
+    <!-- Head -->
+    <ellipse cx="200" cy="248" rx="68" ry="56" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="5"/>
+    <circle cx="176" cy="244" r="5" fill="#4C1D4F"/>
+    <circle cx="224" cy="244" r="5" fill="#4C1D4F"/>
+    <ellipse cx="158" cy="256" rx="10" ry="6" fill="#F9B5C4"/>
+    <ellipse cx="242" cy="256" rx="10" ry="6" fill="#F9B5C4"/>
+    <path d="M192 256 Q200 264 208 256" stroke="#4C1D4F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M108 158 L112 168 L122 172 L112 176 L108 186 L104 176 L94 172 L104 168 Z" fill="#D9A84E"/>
+  <circle cx="298" cy="146" r="6" fill="#EA8AA8"/>
+</svg>

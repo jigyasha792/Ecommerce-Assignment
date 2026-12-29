@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F1E9DC"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Sticker 1: Cloud -->
+  <g transform="translate(68, 84) rotate(-8)">
+    <path d="M22 62 C6 62, 6 38, 22 36 C26 16, 56 12, 68 28 C84 20, 106 32, 102 48 C114 52, 112 68, 96 68 L28 68 C22 68, 20 65, 22 62 Z" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="4.5"/>
+    <circle cx="48" cy="48" r="3.5" fill="#4C1D4F"/>
+    <circle cx="72" cy="48" r="3.5" fill="#4C1D4F"/>
+    <path d="M55 55 Q60 61 65 55" stroke="#4C1D4F" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="39" cy="52" r="4" fill="#F9B5C4" opacity="0.7"/>
+    <circle cx="81" cy="52" r="4" fill="#F9B5C4" opacity="0.7"/>
+  </g>
+  <!-- Sticker 2: Heart -->
+  <g transform="translate(226, 78) rotate(10)">
+    <rect x="0" y="0" width="96" height="90" rx="26" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="4.5"/>
+    <path d="M48 70 C24 52, 18 34, 30 24 C40 16, 48 26, 48 28 C48 26, 56 16, 66 24 C78 34, 72 52, 48 70 Z" fill="#EA8AA8" stroke="#4C1D4F" stroke-width="3.5"/>
+  </g>
+  <!-- Sticker 3: Warm Mug -->
+  <g transform="translate(92, 198) rotate(6)">
+    <rect x="0" y="0" width="112" height="112" rx="26" fill="#FFFFFF" stroke="#4C1D4F" stroke-width="4.5"/>
+    <path d="M30 48 H76 V80 C76 92, 30 92, 30 80 Z" fill="#F1E9CC" stroke="#4C1D4F" stroke-width="4"/>
+    <path d="M76 54 C92 54, 92 74, 76 74" fill="none" stroke="#4C1D4F" stroke-width="4"/>
+    <path d="M44 36 Q48 26 44 20" stroke="#C996B8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M60 36 Q64 26 60 20" stroke="#C996B8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Sticker 4: Star -->
+  <g transform="translate(232, 206) rotate(-10)">
+    <path d="M56 10 L69 40 L102 43 L77 65 L84 97 L56 80 L28 97 L35 65 L10 43 L43 40 Z" fill="#FFE08A" stroke="#4C1D4F" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="48" cy="54" r="3" fill="#4C1D4F"/>
+    <circle cx="64" cy="54" r="3" fill="#4C1D4F"/>
+    <path d="M52 62 Q56 66 60 62" stroke="#4C1D4F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Tiny accents -->
+  <circle cx="204" cy="176" r="6" fill="#9E6AA5"/>
+  <circle cx="192" cy="332" r="5" fill="#D9A84E"/>
+</svg>

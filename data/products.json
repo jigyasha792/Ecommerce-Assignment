@@ -1,0 +1,98 @@
+[
+  {
+    "id": "11111111-1111-4111-8111-000000000001",
+    "slug": "dark-chocolate",
+    "name": "Dark Chocolate Bar",
+    "description": "Smooth 70% single-origin dark chocolate wrapped in plum paper — an instant mood lifter after a long day of classes or work.",
+    "price": 150,
+    "category": "chocolates",
+    "image_url": "/products/dark-chocolate.png",
+    "stock": 30,
+    "is_active": true,
+    "created_at": "2026-12-20T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000002",
+    "slug": "truffle-box",
+    "name": "Truffle Box",
+    "description": "Six handcrafted chocolate truffles nestled in a ribbon-tied keepsake box. Sweet, comforting, and made for gifting.",
+    "price": 350,
+    "category": "chocolates",
+    "image_url": "/products/truffle-box.svg",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-12-21T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000003",
+    "slug": "mini-candle",
+    "name": "Mini Scented Candle",
+    "description": "Cozy vanilla and lavender soy-blend candle in frosted glass with a wooden lid. Burns softly for 18 calm hours.",
+    "price": 200,
+    "category": "candles",
+    "image_url": "/products/mini-candle.svg",
+    "stock": 25,
+    "is_active": true,
+    "created_at": "2026-12-22T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000004",
+    "slug": "gel-pen-set",
+    "name": "Gel Pen Set",
+    "description": "A cheerful set of 6 smooth pastel gel pens with fine 0.5mm tips. Turns boring notes and to-do lists into something lovely.",
+    "price": 180,
+    "category": "stationery",
+    "image_url": "/products/gel-pen-set.svg",
+    "stock": 40,
+    "is_active": true,
+    "created_at": "2026-12-23T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000005",
+    "slug": "mood-journal",
+    "name": "Mood Journal",
+    "description": "Linen hardcover dotted notebook with a gold moon emblem and ribbon bookmark — a quiet space to untangle your thoughts.",
+    "price": 300,
+    "category": "stationery",
+    "image_url": "/products/mood-journal.png",
+    "stock": 15,
+    "is_active": true,
+    "created_at": "2026-12-24T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000006",
+    "slug": "sticker-pack",
+    "name": "Sticker Pack",
+    "description": "20 waterproof kawaii vinyl stickers featuring tiny clouds, books, cups of tea, and sparkles to decorate laptops or journals.",
+    "price": 80,
+    "category": "stationery",
+    "image_url": "/products/sticker-pack.svg",
+    "stock": 50,
+    "is_active": true,
+    "created_at": "2026-12-25T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000007",
+    "slug": "cute-keychain",
+    "name": "Cute Keychain",
+    "description": "Soft plush pocket charm with a gold clasp and plum bead. A tiny friendly companion for your keys, tote, or backpack.",
+    "price": 120,
+    "category": "accessories",
+    "image_url": "/products/cute-keychain.svg",
+    "stock": 35,
+    "is_active": true,
+    "created_at": "2026-12-26T10:00:00Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-000000000008",
+    "slug": "scrunchie-set",
+    "name": "Scrunchie Set",
+    "description": "Four gentle satin scrunchies in plum, dusty rose, champagne cream, and warm mauve. Soft on hair and cute on the wrist.",
+    "price": 160,
+    "category": "accessories",
+    "image_url": "/products/scrunchie-set.svg",
+    "stock": 30,
+    "is_active": true,
+    "created_at": "2026-12-27T10:00:00Z"
+  }
+]
