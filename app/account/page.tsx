@@ -1,11 +1,15 @@
 import { Suspense } from 'react';
 import { getCurrentAuth } from '@/lib/auth';
 import { getAccountMoodData } from '@/lib/data/moods';
+import { getMyOrders } from '@/lib/data/orders';
 import { AccountClient } from '@/components/AccountClient';
 
 async function AccountContent() {
   const { configured, user, profile } = await getCurrentAuth();
-  const moodData = await getAccountMoodData(user?.id ?? null);
+  const [moodData, ordersData] = await Promise.all([
+    getAccountMoodData(user?.id ?? null),
+    getMyOrders(user?.id ?? null),
+  ]);
 
   return (
     <AccountClient
@@ -16,6 +20,8 @@ async function AccountContent() {
       initialReceivedRecs={moodData.receivedRecs}
       initialSentRecs={moodData.sentRecs}
       moodLoadError={moodData.error}
+      initialOrders={ordersData.orders}
+      ordersLoadError={ordersData.error}
     />
   );
 }

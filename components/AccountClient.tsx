@@ -18,11 +18,11 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/lib/auth';
 import { reportSchema } from '@/lib/validation';
-import { MOCK_ORDERS } from '@/data/mock';
 import {
   DELIVERY_FEE,
   formatRs,
   type MoodPost,
+  type Order,
   type Recommendation,
 } from '@/lib/types';
 import { MoodBadge } from '@/components/MoodBadge';
@@ -49,6 +49,8 @@ interface AccountClientProps {
   initialReceivedRecs: Recommendation[];
   initialSentRecs: Recommendation[];
   moodLoadError: string | null;
+  initialOrders: Order[];
+  ordersLoadError: string | null;
 }
 
 export function AccountClient({
@@ -59,6 +61,8 @@ export function AccountClient({
   initialReceivedRecs,
   initialSentRecs,
   moodLoadError,
+  initialOrders,
+  ordersLoadError,
 }: AccountClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -754,13 +758,15 @@ export function AccountClient({
         </div>
       )}
 
-      {/* Tab 3: Orders (wired to live DB in Phase 4) */}
+      {/* Tab 3: Orders */}
       {tab === 'orders' && (
         <div className="space-y-4">
-          <p className="text-xs text-[#4C1D4F]/65 bg-[#F1E9CC]/60 px-4 py-2 rounded-full inline-block font-medium">
-            Sample orders shown — live eSewa order history connects in Phase 4.
-          </p>
-          {MOCK_ORDERS.length === 0 ? (
+          {ordersLoadError && (
+            <div className="bg-rose-50 text-rose-700 border border-rose-200 rounded-2xl px-4 py-3 text-xs font-semibold">
+              Could not load your orders: {ordersLoadError}
+            </div>
+          )}
+          {initialOrders.length === 0 ? (
             <EmptyState
               emoji="📦"
               title="No orders yet"
@@ -776,7 +782,7 @@ export function AccountClient({
               }
             />
           ) : (
-            MOCK_ORDERS.map((order) => (
+            initialOrders.map((order) => (
               <article
                 key={order.id}
                 className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-[#4C1D4F]/10 space-y-4"
@@ -797,7 +803,15 @@ export function AccountClient({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 capitalize">
+                    <span
+                      className={`text-xs font-bold px-3 py-1 rounded-full capitalize ${
+                        order.payment_status === 'paid'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : order.payment_status === 'failed'
+                            ? 'bg-rose-100 text-rose-900'
+                            : 'bg-amber-100 text-amber-900'
+                      }`}
+                    >
                       {order.payment_status}
                     </span>
                     <span

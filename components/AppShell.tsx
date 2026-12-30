@@ -7,6 +7,7 @@ import { ShoppingBag, Home, Store, HeartHandshake, User } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import { useIsClient } from '@/lib/use-is-client';
 import { CartDrawer } from './CartDrawer';
+import { CartSync } from './CartSync';
 import { ToastHost } from './ToastHost';
 
 const NAV_ITEMS = [
@@ -145,6 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </button>
 
       <CartDrawer />
+      <CartSync />
       <ToastHost />
     </div>
   );
