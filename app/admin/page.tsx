@@ -3,19 +3,25 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { getCurrentAuth } from '@/lib/auth';
-import { getActiveProducts } from '@/lib/data/products';
+import { getAdminData } from '@/lib/data/admin';
 import { AdminClient } from '@/components/AdminClient';
 import { SupabaseBanner } from '@/components/SupabaseBanner';
+import { EmptyState } from '@/components/EmptyState';
 
 async function AdminContent() {
   const { configured, user, profile } = await getCurrentAuth();
 
   if (!configured) {
-    const { products } = await getActiveProducts();
+    const adminData = await getAdminData();
     return (
       <div className="space-y-6">
-        <SupabaseBanner context="/admin role checks activate once Supabase is configured" />
-        <AdminClient initialProducts={products} />
+        <SupabaseBanner context="/admin role checks and mutations activate once Supabase is configured" />
+        <AdminClient
+          configured={false}
+          initialProducts={adminData.products}
+          initialOrders={adminData.orders}
+          initialReports={adminData.reports}
+        />
       </div>
     );
   }
@@ -52,8 +58,26 @@ async function AdminContent() {
     );
   }
 
-  const { products } = await getActiveProducts();
-  return <AdminClient initialProducts={products} />;
+  const adminData = await getAdminData();
+
+  if (adminData.error) {
+    return (
+      <EmptyState
+        emoji="⚠️"
+        title="Could not load admin dashboard"
+        description={adminData.error}
+      />
+    );
+  }
+
+  return (
+    <AdminClient
+      configured={true}
+      initialProducts={adminData.products}
+      initialOrders={adminData.orders}
+      initialReports={adminData.reports}
+    />
+  );
 }
 
 export default function AdminPage() {
