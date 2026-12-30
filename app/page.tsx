@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Sparkles, Gift, Heart, ShoppingBag } from 'lucide-react';
-import { MOCK_MOOD_BOARD, MOCK_PRODUCTS } from '@/data/mock';
+import { MOCK_MOOD_BOARD } from '@/data/mock';
+import { getActiveProducts } from '@/lib/data/products';
 import { MOOD_META, formatRs } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
 import { MoodBadge } from '@/components/MoodBadge';
@@ -29,8 +30,9 @@ const STEPS = [
   },
 ];
 
-export default function HomePage() {
-  const featuredProducts = MOCK_PRODUCTS.slice(0, 4);
+export default async function HomePage() {
+  const { products } = await getActiveProducts();
+  const featuredProducts = products.slice(0, 4);
   const latestMoods = MOCK_MOOD_BOARD.slice(0, 3);
 
   return (
@@ -67,7 +69,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Highlight card showing the vibe */}
         <div className="lg:col-span-5">
           <div className="bg-white rounded-[36px] p-6 sm:p-7 shadow-md border border-[#4C1D4F]/10 space-y-4">
             <div className="flex items-center justify-between">
