@@ -1,11 +1,22 @@
 import { Suspense } from 'react';
 import { getCurrentAuth } from '@/lib/auth';
+import { getAccountMoodData } from '@/lib/data/moods';
 import { AccountClient } from '@/components/AccountClient';
 
 async function AccountContent() {
   const { configured, user, profile } = await getCurrentAuth();
+  const moodData = await getAccountMoodData(user?.id ?? null);
+
   return (
-    <AccountClient configured={configured} user={user} profile={profile} />
+    <AccountClient
+      configured={configured}
+      user={user}
+      profile={profile}
+      initialMyPosts={moodData.myPosts}
+      initialReceivedRecs={moodData.receivedRecs}
+      initialSentRecs={moodData.sentRecs}
+      moodLoadError={moodData.error}
+    />
   );
 }
 

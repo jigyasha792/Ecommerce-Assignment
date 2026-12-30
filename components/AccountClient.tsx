@@ -13,15 +13,12 @@ import {
   X,
   ShoppingBag,
   Loader2,
+  Flag,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/lib/auth';
-import {
-  MOCK_MY_POSTS,
-  MOCK_ORDERS,
-  MOCK_RECEIVED_RECOMMENDATIONS,
-  MOCK_SENT_RECOMMENDATIONS,
-} from '@/data/mock';
+import { reportSchema } from '@/lib/validation';
+import { MOCK_ORDERS } from '@/data/mock';
 import {
   DELIVERY_FEE,
   formatRs,
@@ -48,9 +45,21 @@ interface AccountClientProps {
   configured: boolean;
   user: { id: string; email: string | null } | null;
   profile: Profile | null;
+  initialMyPosts: MoodPost[];
+  initialReceivedRecs: Recommendation[];
+  initialSentRecs: Recommendation[];
+  moodLoadError: string | null;
 }
 
-export function AccountClient({ configured, user, profile }: AccountClientProps) {
+export function AccountClient({
+  configured,
+  user,
+  profile,
+  initialMyPosts,
+  initialReceivedRecs,
+  initialSentRecs,
+  moodLoadError,
+}: AccountClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
@@ -66,11 +75,16 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
   const [authInfo, setAuthInfo] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Moods/recommendations/orders will be wired to live queries in Phases 3 & 4
-  const [myPosts, setMyPosts] = useState<MoodPost[]>(MOCK_MY_POSTS);
-  const [receivedRecs, setReceivedRecs] = useState<Recommendation[]>(
-    MOCK_RECEIVED_RECOMMENDATIONS,
-  );
+  const [myPosts, setMyPosts] = useState<MoodPost[]>(initialMyPosts);
+  const [receivedRecs, setReceivedRecs] =
+    useState<Recommendation[]>(initialReceivedRecs);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Report package modal
+  const [reportRecId, setReportRecId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState('');
+  const [reportError, setReportError] = useState('');
+  const [reporting, setReporting] = useState(false);
 
   const safeNext =
     nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')
@@ -162,24 +176,111 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
     }
   };
 
-  const handleClosePost = (postId: string) => {
-    setMyPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, status: 'closed' } : p)),
-    );
-    showToast('Mood post closed (preview — live mutation in Phase 3).');
+  const handleClosePost = async (postId: string) => {
+    if (!configured) {
+      setMyPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, status: 'closed' } : p)),
+      );
+      showToast('Mood post closed (preview).');
+      return;
+    }
+
+    setBusyId(postId);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('mood_posts')
+        .update({ status: 'closed' })
+        .eq('id', postId);
+
+      if (error) {
+        showToast(error.message, 'error');
+        return;
+      }
+      setMyPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, status: 'closed' } : p)),
+      );
+      showToast('Mood post closed.');
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const handleDeclineRec = (recId: string) => {
-    setReceivedRecs((prev) =>
-      prev.map((r) => (r.id === recId ? { ...r, status: 'declined' } : r)),
-    );
-    showToast('Package declined (preview — live RPC in Phase 3).', 'info');
+  const handleDeclineRec = async (recId: string) => {
+    if (!configured) {
+      setReceivedRecs((prev) =>
+        prev.map((r) => (r.id === recId ? { ...r, status: 'declined' } : r)),
+      );
+      showToast('Package declined (preview).', 'info');
+      return;
+    }
+
+    setBusyId(recId);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc('decline_recommendation', {
+        p_id: recId,
+      });
+
+      if (error) {
+        showToast(error.message, 'error');
+        return;
+      }
+      setReceivedRecs((prev) =>
+        prev.map((r) => (r.id === recId ? { ...r, status: 'declined' } : r)),
+      );
+      showToast('Package declined.', 'info');
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReportPackage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportRecId) return;
+    setReportError('');
+
+    const parsed = reportSchema.safeParse({ reason: reportReason });
+    if (!parsed.success) {
+      setReportError(parsed.error.issues[0]?.message ?? 'Invalid reason.');
+      return;
+    }
+
+    if (!configured || !user) {
+      showToast('Report submitted (preview).', 'info');
+      setReportRecId(null);
+      setReportReason('');
+      return;
+    }
+
+    setReporting(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from('reports').insert({
+        reporter_id: user.id,
+        recommendation_id: reportRecId,
+        reason: parsed.data.reason,
+      });
+      if (error) {
+        setReportError(error.message);
+        return;
+      }
+      showToast('Package reported for admin review.', 'info');
+      setReportRecId(null);
+      setReportReason('');
+    } finally {
+      setReporting(false);
+    }
   };
 
   if (!user) {
     return (
       <div className="max-w-md mx-auto py-4 sm:py-6 space-y-4">
-        {!configured && <SupabaseBanner context="auth requires Supabase env vars" />}
+        {!configured && (
+          <SupabaseBanner context="auth requires Supabase env vars" />
+        )}
 
         <div className="bg-white rounded-[32px] p-6 sm:p-8 shadow-sm border border-[#4C1D4F]/10 space-y-6">
           <div className="text-center space-y-1.5">
@@ -357,11 +458,11 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
         </div>
       </div>
 
-      {/* Note about Phase 3 & 4 wiring */}
-      <div className="bg-[#F1E9CC]/70 rounded-2xl px-4 py-2.5 text-xs text-[#4C1D4F]/80 font-medium">
-        Your profile & authentication are live via Supabase. Mood posts, packages,
-        and orders switch from sample preview to live queries in Phases 3 & 4.
-      </div>
+      {moodLoadError && (
+        <div className="bg-rose-50 text-rose-700 border border-rose-200 rounded-2xl px-4 py-3 text-xs font-semibold">
+          Could not load your moods: {moodLoadError}
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -393,7 +494,7 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
         })}
       </div>
 
-      {/* Tab 1 */}
+      {/* Tab 1: My moods & packages received */}
       {tab === 'received' && (
         <div className="space-y-5">
           {myPosts.length === 0 ? (
@@ -431,7 +532,9 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
                           className={`text-xs font-bold px-2.5 py-1 rounded-full capitalize ${
                             post.status === 'open'
                               ? 'bg-emerald-100 text-emerald-900'
-                              : 'bg-slate-100 text-slate-700'
+                              : post.status === 'purchased'
+                                ? 'bg-indigo-100 text-indigo-900'
+                                : 'bg-slate-100 text-slate-700'
                           }`}
                         >
                           {post.status}
@@ -444,10 +547,11 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
                     {post.status === 'open' && (
                       <button
                         type="button"
+                        disabled={busyId === post.id}
                         onClick={() => handleClosePost(post.id)}
-                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#4C1D4F]/75 bg-[#FBF8F1] border border-[#4C1D4F]/15 hover:text-rose-600 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#4C1D4F]/75 bg-[#FBF8F1] border border-[#4C1D4F]/15 hover:text-rose-600 disabled:opacity-50 cursor-pointer"
                       >
-                        Close post
+                        {busyId === post.id ? 'Closing...' : 'Close post'}
                       </button>
                     )}
                   </div>
@@ -456,87 +560,112 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
                     <p className="text-xs font-bold uppercase tracking-wide text-[#4C1D4F]/60">
                       Packages received ({recs.length})
                     </p>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      {recs.map((rec) => {
-                        const itemsSubtotal = rec.items.reduce(
-                          (sum, item) =>
-                            sum + (item.product?.price ?? 0) * item.quantity,
-                          0,
-                        );
-                        return (
-                          <div
-                            key={rec.id}
-                            className="rounded-2xl bg-[#FBF8F1] p-4 border border-[#4C1D4F]/10 space-y-3 flex flex-col"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-[#4C1D4F]">
-                                🎁 Surprise Package
-                              </span>
-                              <span
-                                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full capitalize ${
-                                  rec.status === 'pending'
-                                    ? 'bg-amber-100 text-amber-900'
-                                    : rec.status === 'accepted'
-                                      ? 'bg-emerald-100 text-emerald-900'
-                                      : 'bg-slate-200 text-slate-700'
-                                }`}
-                              >
-                                {rec.status}
-                              </span>
-                            </div>
-                            <p className="text-xs text-[#4C1D4F]/80 italic bg-white rounded-xl p-3 border border-[#4C1D4F]/5">
-                              &ldquo;{rec.note}&rdquo;
-                            </p>
-                            <div className="space-y-2 flex-1">
-                              {rec.items.map(
-                                (item) =>
-                                  item.product && (
-                                    <div
-                                      key={item.product_id}
-                                      className="flex items-center gap-2.5 text-xs"
-                                    >
-                                      <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white">
-                                        <ProductImage product={item.product} />
-                                      </div>
-                                      <span className="flex-1 font-semibold text-[#4C1D4F] truncate">
-                                        {item.quantity} × {item.product.name}
-                                      </span>
-                                      <span className="font-bold text-[#4C1D4F]">
-                                        {formatRs(
-                                          item.product.price * item.quantity,
-                                        )}
-                                      </span>
-                                    </div>
-                                  ),
-                              )}
-                            </div>
-                            <div className="pt-2 border-t border-[#4C1D4F]/10 text-xs font-bold text-[#4C1D4F]">
-                              Items: {formatRs(itemsSubtotal)} (+{' '}
-                              {formatRs(DELIVERY_FEE)} delivery)
-                            </div>
-                            {rec.status === 'pending' && (
-                              <div className="flex gap-2">
-                                <Link
-                                  href={`/checkout?rec=${rec.id}`}
-                                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#4C1D4F] text-white text-xs font-semibold hover:bg-[#38133A] transition-colors"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                  Buy this package
-                                </Link>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeclineRec(rec.id)}
-                                  className="inline-flex items-center justify-center gap-1 py-2.5 px-4 rounded-full bg-white text-[#4C1D4F]/75 border border-[#4C1D4F]/15 text-xs font-semibold hover:text-rose-600 cursor-pointer"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                  Decline
-                                </button>
+                    {recs.length === 0 ? (
+                      <p className="text-xs text-[#4C1D4F]/60 italic">
+                        Waiting for a kind stranger to build a surprise box...
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        {recs.map((rec) => {
+                          const itemsSubtotal = rec.items.reduce(
+                            (sum, item) =>
+                              sum + (item.product?.price ?? 0) * item.quantity,
+                            0,
+                          );
+                          return (
+                            <div
+                              key={rec.id}
+                              className="rounded-2xl bg-[#FBF8F1] p-4 border border-[#4C1D4F]/10 space-y-3 flex flex-col"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-[#4C1D4F]">
+                                  🎁 Surprise Package
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  <span
+                                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full capitalize ${
+                                      rec.status === 'pending'
+                                        ? 'bg-amber-100 text-amber-900'
+                                        : rec.status === 'accepted'
+                                          ? 'bg-emerald-100 text-emerald-900'
+                                          : 'bg-slate-200 text-slate-700'
+                                    }`}
+                                  >
+                                    {rec.status}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setReportRecId(rec.id);
+                                      setReportReason('');
+                                      setReportError('');
+                                    }}
+                                    aria-label="Report package"
+                                    title="Report package"
+                                    className="w-6 h-6 rounded-full text-[#4C1D4F]/45 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                                  >
+                                    <Flag className="w-3 h-3" />
+                                  </button>
+                                </div>
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                              <p className="text-xs text-[#4C1D4F]/80 italic bg-white rounded-xl p-3 border border-[#4C1D4F]/5">
+                                &ldquo;{rec.note}&rdquo;
+                              </p>
+                              <div className="space-y-2 flex-1">
+                                {rec.items.map(
+                                  (item) =>
+                                    item.product && (
+                                      <div
+                                        key={item.product_id}
+                                        className="flex items-center gap-2.5 text-xs"
+                                      >
+                                        <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white">
+                                          <ProductImage product={item.product} />
+                                        </div>
+                                        <span className="flex-1 font-semibold text-[#4C1D4F] truncate">
+                                          {item.quantity} × {item.product.name}
+                                        </span>
+                                        <span className="font-bold text-[#4C1D4F]">
+                                          {formatRs(
+                                            item.product.price * item.quantity,
+                                          )}
+                                        </span>
+                                      </div>
+                                    ),
+                                )}
+                              </div>
+                              <div className="pt-2 border-t border-[#4C1D4F]/10 text-xs font-bold text-[#4C1D4F]">
+                                Items: {formatRs(itemsSubtotal)} (+{' '}
+                                {formatRs(DELIVERY_FEE)} delivery)
+                              </div>
+                              {rec.status === 'pending' &&
+                                post.status === 'open' && (
+                                  <div className="flex gap-2">
+                                    <Link
+                                      href={`/checkout?rec=${rec.id}`}
+                                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#4C1D4F] text-white text-xs font-semibold hover:bg-[#38133A] transition-colors"
+                                    >
+                                      <Check className="w-3.5 h-3.5" />
+                                      Buy this package
+                                    </Link>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === rec.id}
+                                      onClick={() => handleDeclineRec(rec.id)}
+                                      className="inline-flex items-center justify-center gap-1 py-2.5 px-4 rounded-full bg-white text-[#4C1D4F]/75 border border-[#4C1D4F]/15 text-xs font-semibold hover:text-rose-600 disabled:opacity-50 cursor-pointer"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                      {busyId === rec.id
+                                        ? 'Declining...'
+                                        : 'Decline'}
+                                    </button>
+                                  </div>
+                                )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </section>
               );
@@ -545,63 +674,92 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
         </div>
       )}
 
-      {/* Tab 2 */}
+      {/* Tab 2: Packages sent */}
       {tab === 'sent' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MOCK_SENT_RECOMMENDATIONS.map((rec) => {
-            const itemsSubtotal = rec.items.reduce(
-              (sum, item) => sum + (item.product?.price ?? 0) * item.quantity,
-              0,
-            );
-            return (
-              <article
-                key={rec.id}
-                className="bg-white rounded-[28px] p-5 shadow-sm border border-[#4C1D4F]/10 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#4C1D4F]">
-                    🎁 Package sent
-                  </span>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 capitalize">
-                    {rec.status}
-                  </span>
-                </div>
-                <p className="text-xs text-[#4C1D4F]/80 italic bg-[#FBF8F1] rounded-xl p-3">
-                  &ldquo;{rec.note}&rdquo;
-                </p>
-                <div className="space-y-2">
-                  {rec.items.map(
-                    (item) =>
-                      item.product && (
-                        <div
-                          key={item.product_id}
-                          className="flex items-center gap-2.5 text-xs"
-                        >
-                          <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-[#FBF8F1]">
-                            <ProductImage product={item.product} />
+          {initialSentRecs.length === 0 ? (
+            <div className="md:col-span-2">
+              <EmptyState
+                emoji="💌"
+                title="No packages sent yet"
+                description="Visit the Mood Board to cheer up a stranger with a thoughtful surprise box."
+                action={
+                  <Link
+                    href="/moods"
+                    className="px-5 py-2.5 rounded-full bg-[#4C1D4F] text-white text-sm font-semibold"
+                  >
+                    Open Mood Board
+                  </Link>
+                }
+              />
+            </div>
+          ) : (
+            initialSentRecs.map((rec) => {
+              const itemsSubtotal = rec.items.reduce(
+                (sum, item) => sum + (item.product?.price ?? 0) * item.quantity,
+                0,
+              );
+              return (
+                <article
+                  key={rec.id}
+                  className="bg-white rounded-[28px] p-5 shadow-sm border border-[#4C1D4F]/10 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-[#4C1D4F]">
+                      🎁 Package sent
+                    </span>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full capitalize ${
+                        rec.status === 'accepted'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : rec.status === 'pending'
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {rec.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#4C1D4F]/80 italic bg-[#FBF8F1] rounded-xl p-3">
+                    &ldquo;{rec.note}&rdquo;
+                  </p>
+                  <div className="space-y-2">
+                    {rec.items.map(
+                      (item) =>
+                        item.product && (
+                          <div
+                            key={item.product_id}
+                            className="flex items-center gap-2.5 text-xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-[#FBF8F1]">
+                              <ProductImage product={item.product} />
+                            </div>
+                            <span className="flex-1 font-semibold text-[#4C1D4F]">
+                              {item.quantity} × {item.product.name}
+                            </span>
+                            <span className="font-bold text-[#4C1D4F]">
+                              {formatRs(item.product.price * item.quantity)}
+                            </span>
                           </div>
-                          <span className="flex-1 font-semibold text-[#4C1D4F]">
-                            {item.quantity} × {item.product.name}
-                          </span>
-                          <span className="font-bold text-[#4C1D4F]">
-                            {formatRs(item.product.price * item.quantity)}
-                          </span>
-                        </div>
-                      ),
-                  )}
-                </div>
-                <p className="pt-2 border-t border-[#4C1D4F]/10 text-xs font-bold text-[#4C1D4F] text-right">
-                  Total items value: {formatRs(itemsSubtotal)}
-                </p>
-              </article>
-            );
-          })}
+                        ),
+                    )}
+                  </div>
+                  <p className="pt-2 border-t border-[#4C1D4F]/10 text-xs font-bold text-[#4C1D4F] text-right">
+                    Total items value: {formatRs(itemsSubtotal)}
+                  </p>
+                </article>
+              );
+            })
+          )}
         </div>
       )}
 
-      {/* Tab 3 */}
+      {/* Tab 3: Orders (wired to live DB in Phase 4) */}
       {tab === 'orders' && (
         <div className="space-y-4">
+          <p className="text-xs text-[#4C1D4F]/65 bg-[#F1E9CC]/60 px-4 py-2 rounded-full inline-block font-medium">
+            Sample orders shown — live eSewa order history connects in Phase 4.
+          </p>
           {MOCK_ORDERS.length === 0 ? (
             <EmptyState
               emoji="📦"
@@ -687,6 +845,74 @@ export function AccountClient({ configured, user, profile }: AccountClientProps)
               </article>
             ))
           )}
+        </div>
+      )}
+
+      {/* Report package modal */}
+      {reportRecId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close report modal"
+            onClick={() => setReportRecId(null)}
+            className="absolute inset-0 bg-[#4C1D4F]/40 backdrop-blur-[2px] cursor-pointer"
+          />
+          <form
+            onSubmit={handleReportPackage}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report package"
+            className="relative z-10 w-full max-w-md bg-white rounded-[28px] p-6 shadow-2xl border border-[#4C1D4F]/10 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#4C1D4F]">
+                Report this package
+              </h3>
+              <button
+                type="button"
+                onClick={() => setReportRecId(null)}
+                aria-label="Close"
+                className="w-8 h-8 rounded-full bg-[#FBF8F1] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#4C1D4F]/70">
+              Let our admin know why this package note should be reviewed.
+            </p>
+            <textarea
+              required
+              minLength={3}
+              maxLength={300}
+              rows={3}
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder="e.g. Contains personal info, spam, or inappropriate message..."
+              className="w-full rounded-2xl bg-[#FBF8F1] border border-[#4C1D4F]/15 px-3.5 py-2.5 text-sm text-[#4C1D4F] focus:outline-none focus:ring-2 focus:ring-[#4C1D4F]/30 resize-none"
+            />
+            {reportError && (
+              <p className="text-xs font-semibold text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
+                {reportError}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setReportRecId(null)}
+                className="px-4 py-2 rounded-full text-xs font-semibold text-[#4C1D4F] bg-[#F1E9CC]/60 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={reporting}
+                className="px-5 py-2 rounded-full text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-60 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {reporting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Submit Report
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

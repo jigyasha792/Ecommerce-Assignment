@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { ArrowRight, Sparkles, Gift, Heart, ShoppingBag } from 'lucide-react';
-import { MOCK_MOOD_BOARD } from '@/data/mock';
 import { getActiveProducts } from '@/lib/data/products';
+import { getMoodBoard } from '@/lib/data/moods';
 import { MOOD_META, formatRs } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
 import { MoodBadge } from '@/components/MoodBadge';
@@ -30,10 +31,61 @@ const STEPS = [
   },
 ];
 
+async function LatestMoodsList() {
+  const { posts } = await getMoodBoard();
+  const latestMoods = posts.slice(0, 3);
+
+  if (latestMoods.length === 0) {
+    return (
+      <div className="bg-white rounded-[28px] p-8 text-center text-sm text-[#4C1D4F]/70 border border-[#4C1D4F]/10">
+        No open mood posts yet. Be the first to share on the Mood Board!
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+      {latestMoods.map((post) => (
+        <article
+          key={post.id}
+          className="bg-white rounded-[28px] p-5 shadow-sm border border-[#4C1D4F]/10 flex flex-col gap-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <MoodBadge mood={post.mood} />
+            <span className="text-xs font-bold text-[#4C1D4F] bg-[#F1E9CC]/80 px-2.5 py-1 rounded-full">
+              Up to {formatRs(post.budget)}
+            </span>
+          </div>
+          <p className="text-sm text-[#4C1D4F]/85 leading-relaxed flex-1">
+            &ldquo;{post.message}&rdquo;
+          </p>
+          {post.preferences.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {post.preferences.map((pref) => (
+                <span
+                  key={pref}
+                  className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FBF8F1] text-[#4C1D4F]/75 border border-[#4C1D4F]/10"
+                >
+                  #{pref}
+                </span>
+              ))}
+            </div>
+          )}
+          <Link
+            href="/moods"
+            className="mt-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#4C1D4F] text-white text-xs font-semibold hover:bg-[#38133A] transition-colors"
+          >
+            Cheer them up 🎁
+          </Link>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default async function HomePage() {
   const { products } = await getActiveProducts();
   const featuredProducts = products.slice(0, 4);
-  const latestMoods = MOCK_MOOD_BOARD.slice(0, 3);
 
   return (
     <div className="space-y-12 md:space-y-16">
@@ -197,40 +249,15 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {latestMoods.map((post) => (
-            <article
-              key={post.id}
-              className="bg-white rounded-[28px] p-5 shadow-sm border border-[#4C1D4F]/10 flex flex-col gap-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <MoodBadge mood={post.mood} />
-                <span className="text-xs font-bold text-[#4C1D4F] bg-[#F1E9CC]/80 px-2.5 py-1 rounded-full">
-                  Up to {formatRs(post.budget)}
-                </span>
-              </div>
-              <p className="text-sm text-[#4C1D4F]/85 leading-relaxed flex-1">
-                &ldquo;{post.message}&rdquo;
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {post.preferences.map((pref) => (
-                  <span
-                    key={pref}
-                    className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FBF8F1] text-[#4C1D4F]/75 border border-[#4C1D4F]/10"
-                  >
-                    #{pref}
-                  </span>
-                ))}
-              </div>
-              <Link
-                href="/moods"
-                className="mt-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#4C1D4F] text-white text-xs font-semibold hover:bg-[#38133A] transition-colors"
-              >
-                Cheer them up 🎁
-              </Link>
-            </article>
-          ))}
-        </div>
+        <Suspense
+          fallback={
+            <div className="bg-white rounded-[28px] p-8 text-center text-sm text-[#4C1D4F]/60">
+              Loading latest moods...
+            </div>
+          }
+        >
+          <LatestMoodsList />
+        </Suspense>
       </section>
     </div>
   );
